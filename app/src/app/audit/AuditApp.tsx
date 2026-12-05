@@ -164,6 +164,13 @@ export default function AuditApp() {
                   : <span key={b} className="text-ink/50">{(es ? BILLING_LINKS_ES : BILLING_LINKS)[b].how}</span>)}
               </span>
             )}
+            {st.links && st.links.length > 0 && (
+              <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                {st.links.map((lk) => (
+                  <a key={lk.href} href={lk.href} target="_blank" rel="noopener noreferrer" onClick={() => track('step-open:' + st.id)} className="text-teal underline">{es ? lk.es : lk.en}</a>
+                ))}
+              </span>
+            )}
           </span>
         </label>
       </li>

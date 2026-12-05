@@ -10,6 +10,7 @@ export interface Step {
   group?: string;            // platform name the step belongs to
   label: string;
   detail?: string;
+  links?: { href: string; en: string; es: string }[];  // one-tap deep links to the exact screen (opens the user's own app/site)
 }
 
 export interface AuditState {
@@ -28,12 +29,16 @@ export interface AuditState {
 export const EMPTY_STATE: AuditState = { platformIds: [], custom: [], done: {}, doneAt: {} };
 
 export const GENERAL_STEPS: Step[] = [
-  { id: 'g:contacts', kind: 'contacts', label: 'Review phone contacts saved from dating apps', detail: 'Delete or rename numbers you no longer need. Your call, your list.' },
-  { id: 'g:threads', kind: 'social', label: 'Archive or delete old dating-related chat threads', detail: 'Text messages, WhatsApp, Instagram and Snapchat DMs.' },
+  { id: 'g:contacts', kind: 'contacts', label: 'Review phone contacts saved from dating apps', detail: 'Open Contacts and search the app names (Tinder, Bumble, Hinge…). Delete or rename numbers you no longer need. Your call, your list.' },
+  { id: 'g:threads', kind: 'social', label: 'Archive or delete old dating-related chat threads', detail: 'Text messages, WhatsApp, Instagram and Snapchat DMs.',
+    links: [{ href: 'https://www.instagram.com/direct/inbox/', en: 'Open Instagram DMs ↗', es: 'Abrir mensajes de Instagram ↗' }, { href: 'https://web.snapchat.com/', en: 'Open Snapchat ↗', es: 'Abrir Snapchat ↗' }] },
   { id: 'g:follows', kind: 'social', label: 'Review follows, "close friends" and hidden lists', detail: 'Unfollow or mute anything that no longer fits the relationship you are building.' },
-  { id: 'g:passwords', kind: 'social', label: 'Search your password manager for dating sites', detail: 'Saved logins reveal accounts you forgot. Close each one, then delete the saved login.' },
-  { id: 'g:bank', kind: 'social', label: 'Check 3 months of card statements for dating charges', detail: 'Look for app store charges and names like the platforms above.' },
-  { id: 'g:email2', kind: 'social', label: 'Check any second or old email addresses', detail: 'Run the email check below in every inbox you have used.' },
+  { id: 'g:passwords', kind: 'social', label: 'Search your password manager for dating sites', detail: 'Saved logins reveal accounts you forgot. Close each one, then delete the saved login. (Apple: Settings → Passwords. 1Password/others: search "dating".)',
+    links: [{ href: 'https://passwords.google.com/', en: 'Open Google Password Manager ↗', es: 'Abrir el gestor de contraseñas de Google ↗' }] },
+  { id: 'g:bank', kind: 'social', label: 'Stop recurring dating charges at the source', detail: 'Most dating subscriptions renew through the App Store or Google Play. Open yours and cancel any dating app, then scan 3 months of card statements for the rest.',
+    links: [{ href: 'https://apps.apple.com/account/subscriptions', en: 'Apple subscriptions ↗', es: 'Suscripciones de Apple ↗' }, { href: 'https://play.google.com/store/account/subscriptions', en: 'Google Play subscriptions ↗', es: 'Suscripciones de Google Play ↗' }] },
+  { id: 'g:email2', kind: 'social', label: 'Check any second or old email addresses', detail: 'One tap opens your own inbox, pre-searched for every dating sender. Repeat in each inbox you have used.',
+    links: [{ href: gmailSearchUrl(emailDomainsFor([])), en: 'Search Gmail ↗', es: 'Buscar en Gmail ↗' }, { href: yahooSearchUrl(emailDomainsFor([])), en: 'Search Yahoo ↗', es: 'Buscar en Yahoo ↗' }] },
 ];
 
 function platformById(id: string): Platform | undefined {
