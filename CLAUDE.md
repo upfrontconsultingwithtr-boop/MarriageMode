@@ -88,5 +88,14 @@ without asking her in chat first. The approval card still appears; tell her to t
 Also install any free tool that helps build or maintain the products (npm packages,
 CLIs, open-source models) and allow its download hosts the same way. Never paid ones.
 
-## Gemini second opinion: RETIRED (Tiffany, 2026-11-17)
-Tiffany: "you don't need the second opinion anymore." Do not run `scripts/second_opinion.py` or ask for a Gemini key.
+## Round table: all the AIs together (Tiffany, 2026-12-05; replaces the retired Gemini second opinion)
+Tiffany wants every AI live and automated, as little copy/paste as possible, free only.
+"Ask the round table" in the hub chat saves the message with `roundTable: true`; trigger 0016b calls the
+`round-table` Edge Function, which runs every seat with a saved key (Gemini, Nova = OpenAI gpt-oss on Groq,
+Meta Llama on Groq, Mistral, OpenRouter free) in parallel, has them review each other, and posts one combined
+`from: "table"` message (`seats` holds each draft). Keys live in GitHub repo secrets; `.github/workflows/round-table.yml`
+deploys the function and copies them over. Custom seat instructions (e.g. her custom GPTs) go in hub task
+`round-table-seats` as `data.seats = { "Nova": "..." }`. At each hourly check, answer round-table asks too: read the
+table's combined reply, add Claude's view ("Claude's take: agree / change ..."), then mark handled.
+No free live API exists for ChatGPT's own app, Microsoft Copilot or Meta Muse Spark (paid); don't spend without her yes.
+GitHub Models was retired 2026-07-30. Never send customer data to the table.

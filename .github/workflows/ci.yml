@@ -14,6 +14,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: node --test --experimental-strip-types ../supabase/functions/round-table/round-table.test.ts
       - run: npm run build
 
   database:
