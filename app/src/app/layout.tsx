@@ -4,7 +4,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/fraunces/opsz.css';
 import '@fontsource-variable/fraunces/opsz-italic.css';
 import './globals.css';
-import { BASE } from '@/lib/base';
+import { BASE, SITE, ORIGIN } from '@/lib/base';
 import { PREFS_BOOT } from '@/lib/prefs';
 
 // Hub-only build (NEXT_PUBLIC_HUB_SITE=1): the founders' private hub as its own site, Upfront branding, no Marriage Mode menus.
@@ -16,10 +16,12 @@ const PORTAL = process.env.NEXT_PUBLIC_PORTAL_SITE === '1';
 export const metadata: Metadata = HUB ? { title: 'Marriage Mode Hub · Upfront Consulting with Tiff & Reco LLC', robots: { index: false, follow: false } } : {
   title: 'Marriage Mode: close your dating chapter, privately',
   description: 'A free, private checklist to close old dating accounts, stop the emails and cancel the billing, so nothing old surprises your relationship. By Upfront Consulting with Tiff & Reco LLC.',
+  metadataBase: new URL(ORIGIN),
   icons: { icon: `${BASE}/icon.svg`, apple: `${BASE}/icon-192.png` },
   appleWebApp: { capable: true, title: 'Marriage Mode', statusBarStyle: 'black-translucent' },
   manifest: `${BASE}/manifest.webmanifest`,
-  openGraph: { images: [`${BASE}/og.png`], title: 'Marriage Mode', description: 'Close your dating chapter. Completely. Private, free, self-led.' },
+  openGraph: { type: 'website', url: `${SITE}/`, siteName: 'Marriage Mode', images: [{ url: `${SITE}/og.png`, width: 1200, height: 630, alt: 'Marriage Mode by Upfront Consulting with Tiff & Reco LLC' }], title: 'Marriage Mode', description: 'Close your dating chapter. Completely. Private, free, self-led.' },
+  twitter: { card: 'summary_large_image', title: 'Marriage Mode', description: 'Close your dating chapter. Completely. Private, free, self-led.', images: [`${SITE}/og.png`] },
 };
 export const viewport: Viewport = { themeColor: '#0C0709', width: 'device-width', initialScale: 1, colorScheme: 'dark' };
 
