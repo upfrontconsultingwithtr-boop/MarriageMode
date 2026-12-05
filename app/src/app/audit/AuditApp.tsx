@@ -266,6 +266,11 @@ export default function AuditApp() {
             <div className="glass flex flex-wrap items-center gap-6 p-6 lg:col-span-2">
               <Ring value={s.organization} size={112} label={t('Clean-slate score', 'Puntaje de página limpia')} sub={t(`${s.accountsClosed} of ${s.accountsTotal} accounts deleted`, `${s.accountsClosed} de ${s.accountsTotal} cuentas eliminadas`)} />
               <Ring value={s.progress} size={88} label={t('Steps done', 'Pasos hechos')} sub={t(`${s.doneCount} of ${s.total}`, `${s.doneCount} de ${s.total}`)} />
+              {s.doneCount > 0 && (
+                <a href={`${BASE}/receipt/`} onClick={() => track('receipt-cta-overview')} className="glow-lagoon mt-1 inline-flex min-h-11 basis-full items-center justify-center rounded-full bg-lagoon px-5 text-sm font-semibold text-night sm:basis-auto">
+                  {t('Share a clean-slate receipt →', 'Compartir un recibo de página limpia →')}
+                </a>
+              )}
             </div>
             <div className="halo-border">
               <div className="h-full rounded-[1.75rem] bg-deep/95 p-6">

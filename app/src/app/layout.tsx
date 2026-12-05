@@ -76,6 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p>Marriage Mode by <strong className="text-ink/85">Upfront Consulting with Tiff &amp; Reco LLC</strong></p>
           <p className="mx-auto mt-3 flex max-w-xl flex-wrap justify-center gap-x-5 gap-y-2 px-4">
             <Link prefetch={false} href="/couple/" className="hover:text-teal">Couple Mode</Link>
+            <Link prefetch={false} href="/receipt/" className="hover:text-teal">Clean-slate receipt</Link>
             <Link prefetch={false} href="/guides/" className="hover:text-teal">Delete-account guides</Link>
             <Link prefetch={false} href="/worksheet/" className="hover:text-teal">Couples worksheet</Link>
             <Link prefetch={false} href="/engagement-checklist/" className="hover:text-teal">Engagement checklist</Link>
