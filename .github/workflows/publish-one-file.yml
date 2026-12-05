@@ -43,5 +43,5 @@ jobs:
           for x in pf.get('uploadRequiredHashes', []):
               u = requests.post(pf['uploadUrl'] + '/' + x, headers={**h, 'Content-Type': 'application/octet-stream'}, data=bodies[x]); print('upload', u.status_code)
           f = requests.patch(A + ver + '?update_mask=status', headers=h, json={'status': 'FINALIZED'}); print('finalize', f.status_code, f.text[:200] if not f.ok else '')
-          r = requests.post(A + site + '/releases?versionName=' + ver, headers=h, json={'message': 'File update ' + ', '.join(files)[:400] + ' (Claude)'}); print('release', r.status_code, r.text[:200] if not r.ok else '')
+          r = requests.post(A + site + '/releases?versionName=' + ver, headers=h, json={'message': 'File update ' + (str(len(files)) + ' files' if len(files) > 1 else ', '.join(files)) + ' (Claude)'}); print('release', r.status_code, r.text[:200] if not r.ok else '')
           if not (f.ok and r.ok): raise SystemExit(1)
