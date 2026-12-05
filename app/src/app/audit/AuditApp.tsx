@@ -164,6 +164,13 @@ export default function AuditApp() {
                   : <span key={b} className="text-ink/50">{(es ? BILLING_LINKS_ES : BILLING_LINKS)[b].how}</span>)}
               </span>
             )}
+            {st.links && st.links.length > 0 && (
+              <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                {st.links.map((lk) => (
+                  <a key={lk.href} href={lk.href} target="_blank" rel="noopener noreferrer" onClick={() => track('step-open:' + st.id)} className="text-teal underline">{es ? lk.es : lk.en}</a>
+                ))}
+              </span>
+            )}
           </span>
         </label>
       </li>
@@ -259,6 +266,11 @@ export default function AuditApp() {
             <div className="glass flex flex-wrap items-center gap-6 p-6 lg:col-span-2">
               <Ring value={s.organization} size={112} label={t('Clean-slate score', 'Puntaje de página limpia')} sub={t(`${s.accountsClosed} of ${s.accountsTotal} accounts deleted`, `${s.accountsClosed} de ${s.accountsTotal} cuentas eliminadas`)} />
               <Ring value={s.progress} size={88} label={t('Steps done', 'Pasos hechos')} sub={t(`${s.doneCount} of ${s.total}`, `${s.doneCount} de ${s.total}`)} />
+              {s.doneCount > 0 && (
+                <a href={`${BASE}/receipt/`} onClick={() => track('receipt-cta-overview')} className="glow-lagoon mt-1 inline-flex min-h-11 basis-full items-center justify-center rounded-full bg-lagoon px-5 text-sm font-semibold text-night sm:basis-auto">
+                  {t('Share a clean-slate receipt →', 'Compartir un recibo de página limpia →')}
+                </a>
+              )}
             </div>
             <div className="halo-border">
               <div className="h-full rounded-[1.75rem] bg-deep/95 p-6">

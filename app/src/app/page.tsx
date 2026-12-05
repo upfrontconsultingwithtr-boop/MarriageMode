@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Halo, { HaloIcon } from '@/components/Halo';
 import HeroDemo from '@/components/HeroDemo';
+import InboxReveal from '@/components/InboxReveal';
 import Ring from '@/components/Ring';
 import Aurora from '@/components/Aurora';
 import Phone from '@/components/Phone';
@@ -48,6 +49,11 @@ export default function Home() {
             <Link prefetch={false} href="/audit/" className="glow-mango min-h-12 rounded-full bg-mango px-8 py-4 text-lg font-semibold text-night hover:brightness-110">Start my free audit →</Link>
             <Link prefetch={false} href="#how" className="min-h-12 rounded-full border border-white/15 bg-white/5 px-8 py-4 text-lg font-semibold backdrop-blur hover:border-lagoon/60">See how it works</Link>
           </div>
+          <ul className="rise rise-4 mx-auto mt-7 flex max-w-2xl flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink/60">
+            {['No account', 'No card', 'Runs on your device', 'You choose what to share'].map((t) => (
+              <li key={t} className="flex items-center gap-1.5"><span className="text-lagoon" aria-hidden="true">✓</span>{t}</li>
+            ))}
+          </ul>
         </div>
         <div className="relative mx-auto max-w-5xl px-4 pb-24 pt-6">
           <div className="absolute left-1/2 top-10 -z-10 w-[520px] max-w-[95vw] -translate-x-1/2 opacity-70" aria-hidden="true"><Halo className="h-auto w-full" /></div>
@@ -68,6 +74,9 @@ export default function Home() {
         <p className="pt-6 text-center font-mono text-[11px] uppercase tracking-[0.25em] text-ink/50">Step-by-step for {PLATFORMS.length} dating apps and sites</p>
         <Marquee />
       </section>
+
+      {/* INSTANT REVEAL HOOK */}
+      <InboxReveal />
 
       {/* BEFORE / AFTER */}
       <section className="mx-auto max-w-6xl px-4 pt-28">
