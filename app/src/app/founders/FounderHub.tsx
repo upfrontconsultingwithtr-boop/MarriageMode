@@ -138,6 +138,15 @@ async function uploadPics(files: File[]): Promise<string[]> {
   }
   return out;
 }
+// First jobs for the round table: tap one to fill the box, edit it, then tap Ask the round table.
+const TABLE_IDEAS: [string, string][] = [
+  ['📞 Cold-call script', 'Write a friendly 60-second cold-call script for St. Louis HVAC and plumbing owners, offering Upfront Consulting with Tiff & Reco LLC\'s appointment-setting service. Include an opener, 3 discovery questions, answers to "not interested" and "send me an email", and a close that books a 15-minute call.'],
+  ['✈️ Travel ad rules', 'Upfront Travel (Upfront Consulting with Tiff & Reco LLC, working under a host agency) wants to advertise trips. Which Florida seller-of-travel rules apply to us, and what must every ad include? Flag anything we should confirm with the state.'],
+  ['🤖 First COS agents', 'My Command Center (COS) will run AI agents for a small consulting company. Suggest the 5 agents to run first, what each does every day, and how to keep them free.'],
+  ['🚀 Next venture', 'Pick the next company our Venture Builder should start: free to build and run, sold under Upfront Consulting with Tiff & Reco LLC, with a first-month plan and a realistic first-dollar goal.'],
+  ['💍 Marriage Mode ideas', 'Give the 3 best free ways to make Marriage Mode more helpful for newly committed couples, while staying private and self-led (no tracking features).'],
+];
+
 function Composer({ send, ph, big }: { send: (text: string, images: string[], table?: boolean) => Promise<boolean>; ph: string; big?: boolean }) {
   const [v, setV] = useState(''); const [files, setFiles] = useState<File[]>([]); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const go = async (table: boolean) => { if (busy || (!v.trim() && !files.length)) return; setBusy(true); setErr('');
@@ -151,6 +160,7 @@ function Composer({ send, ph, big }: { send: (text: string, images: string[], ta
         <button disabled={busy} className={`min-h-11 rounded-full px-4 text-sm font-semibold ${big ? 'glow-mango bg-mango text-night' : 'ring-1 ring-white/15'}`}>{busy ? 'Sending…' : 'Send'}</button>
       </div>
       {big && <button type="button" disabled={busy || !v.trim()} onClick={() => void go(true)} className="mt-2 min-h-11 w-full rounded-full bg-lagoon/15 px-4 text-sm font-semibold ring-1 ring-lagoon/40 disabled:opacity-50">🪑 Ask the round table</button>}
+      {big && <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Round table ideas">{TABLE_IDEAS.map(([label, q]) => <button key={label} type="button" onClick={() => setV(q)} className="min-h-9 rounded-full bg-white/[0.05] px-3 text-[11px] ring-1 ring-white/10">{label}</button>)}</div>}
       {files.length > 0 && <p className="mt-1 text-xs text-ink/60">📎 {files.length} picture{files.length > 1 ? 's' : ''} ready · <button type="button" className="underline" onClick={() => setFiles([])}>remove</button></p>}
       {err && <p role="status" className="mt-1 text-xs text-coral">{err}</p>}
     </form>);
