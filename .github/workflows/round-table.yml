@@ -1,0 +1,43 @@
+name: Round table (deploy)
+# Puts the founders' round table live: deploys the round-table Edge Function, copies the free
+# AI keys saved in this repo's secrets to it, and turns on the hub trigger (migration 0016b).
+# Free. Skips until SUPABASE_ACCESS_TOKEN is saved. Seats without a key are simply left out.
+on:
+  push:
+    branches: [claude/nice-einstein-h76zzg]
+    paths: [supabase/functions/round-table/**, supabase/migrations/0016b_supabase_only.sql, .github/workflows/round-table.yml]
+  workflow_dispatch:
+concurrency: round-table-deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      DB: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ready
+        run: if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$DB" ]; then echo go=1 >> "$GITHUB_OUTPUT"; else echo "SUPABASE_ACCESS_TOKEN not saved yet; skipping."; fi
+      - if: steps.ready.outputs.go
+        name: Deploy and connect
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          set -e
+          REF=wdokqitjoeellkwbtdso
+          npx -y supabase@2 functions deploy round-table --project-ref $REF --no-verify-jwt
+          SECRET=$(openssl rand -hex 24); echo "::add-mask::$SECRET"
+          { echo "ROUND_TABLE_SECRET=$SECRET"
+            for k in GEMINI_API_KEY GROQ_API_KEY MISTRAL_API_KEY OPENROUTER_API_KEY; do if [ -n "${!k}" ]; then echo "$k=${!k}"; fi; done; } > "$RUNNER_TEMP/rt.env"
+          npx -y supabase@2 secrets set --project-ref $REF --env-file "$RUNNER_TEMP/rt.env"
+          rm -f "$RUNNER_TEMP/rt.env"
+          sudo apt-get -qq install -y postgresql-client >/dev/null
+          psql "$DB" -v ON_ERROR_STOP=1 -q -f supabase/migrations/0016b_supabase_only.sql
+          psql "$DB" -v ON_ERROR_STOP=1 -q -v s="$SECRET" <<'SQL'
+          select vault.update_secret(id, :'s') from vault.secrets where name = 'round_table_secret';
+          select vault.create_secret(:'s', 'round_table_secret') where not exists (select 1 from vault.secrets where name = 'round_table_secret');
+          SQL
+          for k in GEMINI_API_KEY GROQ_API_KEY MISTRAL_API_KEY OPENROUTER_API_KEY; do [ -n "${!k}" ] && echo "seat key saved: $k" || echo "no key yet: $k"; done

@@ -28,6 +28,16 @@ Why: counselors and pastors who work with engaged couples are the fastest free w
 
 ---
 
+### 2. Turn on the round table (free, about 10 minutes, one time)
+Why: so Gemini, Nova (OpenAI's open model), Meta's Llama and more answer together, live, in your hub. Every key below is free. If any page asks for a card or payment, stop and skip that one.
+Where each key goes: https://github.com/upfrontconsultingwithtr-boop/MarriageMode/settings/secrets/actions/new (signed in to GitHub as upfrontconsultingwithtr-boop). Type the **Name** exactly as shown, paste the key into **Secret**, tap **Add secret**. Never paste keys in a chat.
+
+1. Gemini: open https://aistudio.google.com/apikey , sign in with your Google account, tap **Create API key**, copy it. Save it on GitHub as **GEMINI_API_KEY**.
+2. Groq (runs Nova and Meta): open https://console.groq.com/keys , tap **Sign in with Google**, tap **Create API Key**, name it "round table", copy it. Save it as **GROQ_API_KEY**.
+3. Supabase (lets Claude switch the table on): open https://supabase.com/dashboard/account/tokens , tap **Generate new token**, name it "round table", copy it. Save it as **SUPABASE_ACCESS_TOKEN**.
+4. (Optional, extra seats) Mistral: https://console.mistral.ai/api-keys , choose the free **Experiment** plan, **Create new key**, save as **MISTRAL_API_KEY**. OpenRouter: https://openrouter.ai/settings/keys , **Create API Key**, save as **OPENROUTER_API_KEY**.
+5. Tell Claude in the hub: "round table keys saved".
+
 ## 📍 Where everything is
 | What | Link |
 |---|---|
@@ -48,6 +58,7 @@ Why: counselors and pastors who work with engaged couples are the fastest free w
 | Design look (green & pink) | https://github.com/upfrontconsultingwithtr-boop/MarriageMode/blob/claude/nice-einstein-h76zzg/docs/DESIGN-SYSTEM.md |
 
 ## 📝 Done log (newest first)
+- 2026-12-05: Round table built: "Ask the round table" in the hub chat sends one question to every free AI at once; they draft, review each other and one combines the answer (PR, waiting on your keys).
 - 2026-11-27: Tiffany approved Marriage Mode Advanced (y27) and signed in to the portal as Company Admin (y28). Advanced goes live on the website; the customer portal goes live at https://marriage-mode-portal.web.app . Art app renamed Upfront Art Studios (y30).
 - 2026-11-21: Tiffany is the first Marriage Mode client + first portal member (Company Admin Access). Founders paired (migration 0015 live, RLS tested): partner email on file in the intake, partner results card, auto-share for the founder pair. Login invite emailed to Reco (williamrec04@gmail.com). Customer login page /login/ and no made-up data on the site.
 - 2026-11-21: Customer sign-in portal (private preview, own site): Results, Important items, Updates, Mia for times of need (on-device AI, crisis first); levels Company Admin Access / Manager / Coach / Customer with coach assignments; last admin can't be removed (migration 0014 live, RLS tested). Password minimum raised to 10. Fixed the free-database keep-alive workflow, which had never run.

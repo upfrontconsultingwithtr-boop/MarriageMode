@@ -7,7 +7,7 @@ import FounderCounselors from './FounderCounselors';
 // Tiffany & Reco's founder hub, live on the Marriage Mode site (not hosted by Claude).
 // Founders only: data lives in app.hub_tasks / app.hub_messages behind row-level security.
 type Task = { id: string; title: string; why?: string; owner: 'you' | 'claude'; status: string; priority: number; steps?: string[]; doneAt?: string; preview?: { image?: string; alt?: string; meta?: string; text?: string } };
-type Msg = { id: string; from: string; text: string; at: string; taskId?: string; handled?: boolean; images?: string[] };
+type Msg = { id: string; from: string; text: string; at: string; taskId?: string; handled?: boolean; images?: string[]; roundTable?: boolean; replyTo?: string; combinedBy?: string; seats?: { name: string; model: string; text: string; review?: string }[] };
 
 function Linked({ text }: { text: string }) {
   return <>{String(text).split(/(https?:\/\/[^\s)]+)/g).map((p, i) => (i % 2 ? <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="break-all text-teal underline">{p}</a> : <span key={i}>{p}</span>))}</>;
@@ -45,9 +45,9 @@ export default function FounderHub() {
     return () => { void c.removeChannel(ch); clearInterval(i); };
   }, [state, load]);
 
-  const send = async (text: string, task?: Task, images: string[] = []) => {
+  const send = async (text: string, task?: Task, images: string[] = [], roundTable = false) => {
     const v = text.trim() || (images.length ? '(picture)' : ''); if (!v) return false;
-    const { error } = await cloud()!.from('hub_messages').insert({ data: { from: 'you', text: task ? `About “${task.title}”: ${v}` : v, at: new Date().toISOString(), handled: false, ...(task ? { taskId: task.id } : {}), ...(images.length ? { images } : {}) } });
+    const { error } = await cloud()!.from('hub_messages').insert({ data: { from: 'you', text: task ? `About “${task.title}”: ${v}` : v, at: new Date().toISOString(), handled: false, ...(task ? { taskId: task.id } : {}), ...(images.length ? { images } : {}), ...(roundTable ? { roundTable: true } : {}) } });
     if (!error) await load(); return !error;
   };
   const markDone = async (t: Task) => { const { id, ...data } = t; await cloud()!.from('hub_tasks').update({ data: { ...data, status: 'done', doneAt: new Date().toISOString() }, updated_at: new Date().toISOString() }).eq('id', id); await send('I did this ✓', t); };
@@ -116,8 +116,11 @@ export default function FounderHub() {
             <ul className="mt-2 space-y-1 text-sm">{done.map((t) => <li key={t.id}><span className="text-ink/50">{t.doneAt ? new Date(t.doneAt).toLocaleDateString() : ''}</span> · {t.title}</li>)}</ul></details></section>
         </div>
         <section className="glass flex flex-col p-5"><h2 className="text-lg font-semibold">Chat with Claude</h2>
-          <div className="mt-3 flex max-h-[640px] min-h-64 flex-col gap-2 overflow-y-auto">{general.map((m) => <p key={m.id} className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3 py-2 text-sm ${m.from === 'you' ? 'self-end bg-mango/15' : 'self-start bg-lagoon/10'}`}><b className="block text-[11px] text-ink/50">{m.from === 'you' ? 'You' : 'Claude'}{m.from === 'you' && m.handled ? ' · read ✓' : ''}</b><Linked text={m.text} />{m.images && <HubImages paths={m.images} />}</p>)}</div>
-          <Composer send={(t, imgs) => send(t, undefined, imgs)} ph="Ask a question or ask for something to be done…" big /></section>
+          <div className="mt-3 flex max-h-[640px] min-h-64 flex-col gap-2 overflow-y-auto">{general.map((m) => <p key={m.id} className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3 py-2 text-sm ${m.from === 'you' ? 'self-end bg-mango/15' : 'self-start bg-lagoon/10'}`}><b className="block text-[11px] text-ink/50">{m.from === 'you' ? (m.roundTable ? 'You · to the round table' : 'You') : m.from === 'table' ? `🪑 Round table${m.combinedBy ? ` · combined by ${m.combinedBy}` : ''}` : 'Claude'}{m.from === 'you' && m.handled ? ' · read ✓' : ''}</b><Linked text={m.text} />{m.images && <HubImages paths={m.images} />}
+            {m.seats && m.seats.length > 0 && <details className="mt-2 text-xs"><summary className="cursor-pointer text-teal">See each AI’s answer ({m.seats.map((x) => x.name).join(', ')})</summary>{m.seats.map((x) => <span key={x.name} className="mt-2 block rounded-xl bg-white/[0.04] p-2"><b>{x.name}</b> <span className="text-ink/45">({x.model})</span><br /><Linked text={x.text} />{x.review && <><br /><i className="text-ink/60">Review: </i><Linked text={x.review} /></>}</span>)}</details>}
+            {m.roundTable && !msgs.some((r) => r.replyTo === m.id) && Date.now() - Date.parse(m.at) < 4 * 60000 && <span className="mt-1 block text-[11px] text-ink/55">🪑 The round table is thinking… (about a minute)</span>}</p>)}</div>
+          <Composer send={(t, imgs, table) => send(t, undefined, imgs, table)} ph="Ask a question or ask for something to be done…" big />
+          <p className="mt-2 text-[11px] text-ink/50">🪑 <b>Ask the round table</b> sends your question to every connected AI at once (Gemini, Nova, Meta and more, all free). They draft, check each other, and you get one combined answer here. Claude adds its view at the next hourly check. Keep customer names and private details out of round-table questions.</p></section>
       </div>
     </div>
   );
@@ -135,17 +138,19 @@ async function uploadPics(files: File[]): Promise<string[]> {
   }
   return out;
 }
-function Composer({ send, ph, big }: { send: (text: string, images: string[]) => Promise<boolean>; ph: string; big?: boolean }) {
+function Composer({ send, ph, big }: { send: (text: string, images: string[], table?: boolean) => Promise<boolean>; ph: string; big?: boolean }) {
   const [v, setV] = useState(''); const [files, setFiles] = useState<File[]>([]); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  const go = async (table: boolean) => { if (busy || (!v.trim() && !files.length)) return; setBusy(true); setErr('');
+    const imgs = files.length ? await uploadPics(files) : []; if (files.length && imgs.length < files.length) setErr('A picture didn’t upload; try again.');
+    if (await send(v, imgs, table)) { setV(''); setFiles([]); } setBusy(false); };
   return (
-    <form onSubmit={async (e) => { e.preventDefault(); if (busy || (!v.trim() && !files.length)) return; setBusy(true); setErr('');
-      const imgs = files.length ? await uploadPics(files) : []; if (files.length && imgs.length < files.length) setErr('A picture didn’t upload; try again.');
-      if (await send(v, imgs)) { setV(''); setFiles([]); } setBusy(false); }} className={big ? 'mt-3' : 'mt-2'}>
+    <form onSubmit={(e) => { e.preventDefault(); void go(false); }} className={big ? 'mt-3' : 'mt-2'}>
       <div className="flex gap-2">
         <label className="grid min-h-11 min-w-11 cursor-pointer place-items-center rounded-full ring-1 ring-white/15" title="Add a picture" aria-label="Add a picture">📷<input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => setFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, 6))} /></label>
         <input value={v} onChange={(e) => setV(e.target.value)} placeholder={ph} aria-label={ph} className="min-h-11 min-w-0 flex-1 rounded-full border border-white/15 bg-night/60 px-4 text-sm" />
         <button disabled={busy} className={`min-h-11 rounded-full px-4 text-sm font-semibold ${big ? 'glow-mango bg-mango text-night' : 'ring-1 ring-white/15'}`}>{busy ? 'Sending…' : 'Send'}</button>
       </div>
+      {big && <button type="button" disabled={busy || !v.trim()} onClick={() => void go(true)} className="mt-2 min-h-11 w-full rounded-full bg-lagoon/15 px-4 text-sm font-semibold ring-1 ring-lagoon/40 disabled:opacity-50">🪑 Ask the round table</button>}
       {files.length > 0 && <p className="mt-1 text-xs text-ink/60">📎 {files.length} picture{files.length > 1 ? 's' : ''} ready · <button type="button" className="underline" onClick={() => setFiles([])}>remove</button></p>}
       {err && <p role="status" className="mt-1 text-xs text-coral">{err}</p>}
     </form>);
