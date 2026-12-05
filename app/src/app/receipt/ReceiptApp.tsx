@@ -114,10 +114,10 @@ export default function ReceiptApp() {
                 <div className="mt-8"><Certificate r={draft} /></div>
                 <div className="glass mt-6 p-6">
                   <label className="block text-sm font-medium">Your name (shown on the receipt)
-                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Tiffany" className="mt-1 min-h-11 w-full rounded-xl border border-white/15 bg-night/40 px-3" />
+                    <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Tiffany" autoCapitalize="words" autoComplete="given-name" enterKeyHint="done" className="mt-1 min-h-11 w-full rounded-xl border border-white/15 bg-night/40 px-3 text-ink placeholder:text-ink/40 focus:border-lagoon/60 focus:outline-none" />
                   </label>
                   <label className="mt-4 block text-sm font-medium">A short note to your partner (optional)
-                    <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={280} placeholder="Done. Clean slate, us from here." className="mt-1 w-full rounded-xl border border-white/15 bg-night/40 px-3 py-2" />
+                    <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={280} placeholder="Done. Clean slate, us from here." className="mt-1 w-full rounded-xl border border-white/15 bg-night/40 px-3 py-2 text-ink placeholder:text-ink/40 focus:border-lagoon/60 focus:outline-none" />
                   </label>
                   <button onClick={makeLink} className="glow-mango mt-4 min-h-12 w-full rounded-full bg-mango font-semibold text-night">Create my shareable receipt</button>
                   {link && (
