@@ -29,6 +29,7 @@ Why: counselors and pastors who work with engaged couples are the fastest free w
 ---
 
 ### 2. Turn on the round table (free, about 10 minutes, one time)
+**Picture guide, tap by tap:** https://claude.ai/artifact/QbCfrbWMP9JhUwN3WcLV3n
 Why: so Gemini, Nova (OpenAI's open model), Meta's Llama and more answer together, live, in your hub. Every key below is free. If any page asks for a card or payment, stop and skip that one.
 Where each key goes: https://github.com/upfrontconsultingwithtr-boop/MarriageMode/settings/secrets/actions/new (signed in to GitHub as upfrontconsultingwithtr-boop). Type the **Name** exactly as shown, paste the key into **Secret**, tap **Add secret**. Never paste keys in a chat.
 

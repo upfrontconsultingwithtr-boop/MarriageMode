@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Round table keys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kind, calm, one tap at a time, for someone doing this on a phone.
+   IDEA: a recipe card: each key is a short recipe, with a drawn screen showing exactly where to tap.
+   PICTURE: little phone screens with the button to tap glowing, beside each step list.
+   COLOUR and TYPE: stone ground, black ink, brick accent for "tap here"; Schibsted Grotesk.
+   LAYOUT: one column of numbered recipes, progress at the top, phone-first. */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--card:light-dark(#fff,#221f1c);--ink:light-dark(#141414,#f1ede6);--mut:light-dark(#5a554e,#b5ada2);--acc:#c8371e;--ok:#2f7d4f;--line:light-dark(#d6d1c9,#3a3530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:880px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0}
+p{margin:8px 0}.mut{color:var(--mut)}
+.bar{display:flex;gap:6px;margin:18px 0 6px}.bar i{flex:1;height:10px;border-radius:5px;background:var(--line)}.bar i.on{background:var(--ok)}
+.note{background:var(--card);border-left:4px solid var(--acc);padding:12px 16px;border-radius:8px;margin:18px 0}
+.card{background:var(--card);border-radius:16px;padding:clamp(16px,3vw,28px);margin:22px 0;box-shadow:0 1px 0 var(--line)}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:12px}.num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:20px}
+.card.done .num{background:var(--ok);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
+ol{margin:0;padding-left:1.3em}ol li{margin:8px 0}
+b.btn{display:inline-block;border:2px solid var(--acc);color:var(--acc);border-radius:999px;padding:0 10px;font-weight:700;white-space:nowrap}
+code{font-weight:700;background:light-dark(#f1ede6,#2c2824);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+a{color:var(--acc);font-weight:600}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none;margin:4px 0}
+.phone{border:3px solid var(--ink);border-radius:26px;padding:14px 12px 18px;background:light-dark(#fafafa,#0f0e0d)}
+.url{font-size:12px;background:var(--line);border-radius:8px;padding:4px 8px;margin-bottom:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ln{height:9px;border-radius:5px;background:var(--line);margin:8px 0}.ln.s{width:60%}
+.fake{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;margin:8px 0;color:var(--mut)}
+.tap{display:block;text-align:center;border-radius:999px;padding:9px;font-weight:700;font-size:14px;background:var(--acc);color:#fff;margin:12px 0 4px;box-shadow:0 0 0 0 rgb(200 55 30/.6);animation:pulse 1.8s infinite}
+.hand{text-align:center;font-size:13px;color:var(--acc);font-weight:700}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgb(200 55 30/0)}100%{box-shadow:0 0 0 0 rgb(200 55 30/0)}}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:14px;font-weight:600;cursor:pointer}
+.check input{width:24px;height:24px;accent-color:var(--ok)}
+.save{border-top:1px dashed var(--line);margin-top:16px;padding-top:12px}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.phone{max-width:260px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){.tap{animation:none}}
+</style></head><body><div class="wrap">
+<h1>Turn on your round table: 3 free keys</h1>
+<p class="mut">About 10 minutes, one time. Each key is like a house key that lets one AI into your hub. All three are free. Do them in order: make a key, then save it right away.</p>
+<div class="bar" id="bar"><i></i><i></i><i></i><i></i></div>
+<div class="note"><b>Two safety rules.</b> If any page asks for a card or payment, stop and skip that one. Never paste a key into a chat, an email or a text: only into GitHub, as shown below.</div>
+
+<div id="cards"></div>
+
+<div class="card" id="c3"><div class="head"><span class="num">✓</span><h2>Last step: tell Claude</h2></div>
+<p>Open your hub, <a href="https://marriage-mode-hub.web.app" target="_blank" rel="noopener">marriage-mode-hub.web.app</a>, and send: <code>round table keys saved</code></p>
+<p class="mut">Claude then switches the round table on, tests it with real answers and tells you when it's live. Mistral and OpenRouter are optional extra seats; Claude can walk you through them later.</p>
+<label class="check"><input type="checkbox" data-i="3"> I told Claude</label></div>
+<p class="mut" style="font-size:13px">The drawn screens are simple pictures of where to tap; the real pages may look a little different. If a button's words differ slightly, tap the closest match.</p>
+</div>
+<script>
+{
+const SAVE = 'https://github.com/upfrontconsultingwithtr-boop/MarriageMode/settings/secrets/actions/new';
+const keys = [
+  { t: 'Gemini key (Google)', url: 'https://aistudio.google.com/apikey', host: 'aistudio.google.com/apikey', name: 'GEMINI_API_KEY',
+    steps: ['Tap the red button below. It opens Google AI Studio.', 'Sign in with your Google account if it asks. Accept the terms if it asks (they are free).', 'Tap <b class="btn">Create API key</b>. If it asks for a project, pick the one offered or tap <b class="btn">Create API key in new project</b>.', 'A long code appears (it starts with <code>AIza</code>). Tap the copy icon next to it.'],
+    btn: 'Create API key' },
+  { t: 'Groq key (runs Nova and Meta)', url: 'https://console.groq.com/keys', host: 'console.groq.com/keys', name: 'GROQ_API_KEY',
+    steps: ['Tap the red button below. It opens Groq.', 'Tap <b class="btn">Continue with Google</b> and pick your Google account.', 'Tap <b class="btn">Create API Key</b>. Type the name <code>round table</code> and tap <b class="btn">Submit</b>.', 'Copy the code it shows (it starts with <code>gsk_</code>). It is shown only once, so save it in the next step right away.'],
+    btn: 'Create API Key' },
+  { t: 'Supabase key (lets Claude switch it on)', url: 'https://supabase.com/dashboard/account/tokens', host: 'supabase.com/dashboard/account/tokens', name: 'SUPABASE_ACCESS_TOKEN',
+    steps: ['Tap the red button below. It opens Supabase.', 'Sign in the same way you usually do for Supabase (the account that has the Marriage Mode database).', 'Tap <b class="btn">Generate new token</b>. Type the name <code>round table</code>, leave the rest as it is, and tap <b class="btn">Generate token</b>.', 'Copy the code it shows (it starts with <code>sbp_</code>). It is shown only once.'],
+    btn: 'Generate new token' },
+];
+const saveSteps = (n) => `<div class="save"><p><b>Now save it in GitHub</b> (signed in as <code>upfrontconsultingwithtr-boop</code>):</p><ol>
+  <li><a class="go" href="${SAVE}" target="_blank" rel="noopener">Open GitHub's "New secret" page</a></li>
+  <li>In the <b>Name</b> box, type exactly: <code>${n}</code></li>
+  <li>In the <b>Secret</b> box, paste the key (press and hold, then <b>Paste</b>).</li>
+  <li>Tap <b class="btn">Add secret</b>. You'll see <code>${n}</code> in the list. Done!</li></ol></div>`;
+const phone = (k) => `<div class="phone" aria-hidden="true"><div class="url">🔒 ${k.host}</div><div class="ln"></div><div class="ln s"></div><div class="fake">API keys</div><span class="tap">${k.btn}</span><div class="hand">☝ tap here</div><div class="ln s"></div></div>`;
+const gh = `<div class="phone" aria-hidden="true" style="margin-top:14px"><div class="url">🔒 github.com/…/secrets/actions/new</div><div class="fake">Name: GEMINI_API_KEY</div><div class="fake" style="height:46px">Secret: AIza••••••••</div><span class="tap">Add secret</span><div class="hand">☝ then tap here</div></div>`;
+document.getElementById('cards').innerHTML = keys.map((k, i) => `<div class="card" id="c${i}"><div class="head"><span class="num">${i + 1}</span><h2>${k.t}</h2></div>
+  <div class="grid"><div><ol>${k.steps.map((s) => `<li>${s}</li>`).join('')}</ol><a class="go" href="${k.url}" target="_blank" rel="noopener">Open ${k.host.split('/')[0]}</a>${saveSteps(k.name)}
+  <label class="check"><input type="checkbox" data-i="${i}"> Key ${i + 1} is saved</label></div><div>${phone(k)}${i === 0 ? gh : ''}</div></div></div>`).join('');
+let done = [];
+try { done = JSON.parse(localStorage.getItem('rt-keys') || '[]'); } catch (e) { done = []; }
+const paint = () => {
+  document.querySelectorAll('#bar i').forEach((b, i) => b.classList.toggle('on', done.includes(i)));
+  document.querySelectorAll('input[data-i]').forEach((c) => { const i = +c.dataset.i; c.checked = done.includes(i); document.getElementById('c' + i).classList.toggle('done', c.checked); });
+};
+document.addEventListener('change', (e) => { const c = e.target.closest('input[data-i]'); if (!c) return; const i = +c.dataset.i;
+  done = c.checked ? [...new Set([...done, i])] : done.filter((x) => x !== i); try { localStorage.setItem('rt-keys', JSON.stringify(done)); } catch (err) {} paint(); });
+paint();
+}
+</script></body></html>
