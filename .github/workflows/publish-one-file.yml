@@ -28,10 +28,20 @@ jobs:
               time.sleep(3)
           if 'error' in o: raise SystemExit(o['error'])
           ver = o['response']['name']; print('new version', ver)
-          body = gzip.compress(open(os.environ['SRC'], 'rb').read()); sha = hashlib.sha256(body).hexdigest()
-          pf = requests.post(A + ver + ':populateFiles', headers=h, json={'files': {os.environ['FPATH']: sha}}).json(); print('populate', list(pf))
+          # src may be one file (published at path) or a folder: every file in it is published at path + its relative path.
+          src = os.environ['SRC']; pairs = {}
+          if os.path.isdir(src):
+              for root, _, fs in os.walk(src):
+                  for fn in fs:
+                      full = os.path.join(root, fn); pairs[os.environ['FPATH'].rstrip('/') + '/' + os.path.relpath(full, src).replace(os.sep, '/')] = full
+          else:
+              pairs[os.environ['FPATH']] = src
+          bodies = {}; files = {}
+          for fp, full in pairs.items():
+              body = gzip.compress(open(full, 'rb').read()); sha = hashlib.sha256(body).hexdigest(); bodies[sha] = body; files[fp] = sha; print('file', fp)
+          pf = requests.post(A + ver + ':populateFiles', headers=h, json={'files': files}).json(); print('populate', list(pf))
           for x in pf.get('uploadRequiredHashes', []):
-              u = requests.post(pf['uploadUrl'] + '/' + x, headers={**h, 'Content-Type': 'application/octet-stream'}, data=body); print('upload', u.status_code)
+              u = requests.post(pf['uploadUrl'] + '/' + x, headers={**h, 'Content-Type': 'application/octet-stream'}, data=bodies[x]); print('upload', u.status_code)
           f = requests.patch(A + ver + '?update_mask=status', headers=h, json={'status': 'FINALIZED'}); print('finalize', f.status_code, f.text[:200] if not f.ok else '')
-          r = requests.post(A + site + '/releases?versionName=' + ver, headers=h, json={'message': 'One-file update ' + os.environ['FPATH'] + ' (Claude)'}); print('release', r.status_code, r.text[:200] if not r.ok else '')
+          r = requests.post(A + site + '/releases?versionName=' + ver, headers=h, json={'message': 'File update ' + ', '.join(files)[:400] + ' (Claude)'}); print('release', r.status_code, r.text[:200] if not r.ok else '')
           if not (f.ok and r.ok): raise SystemExit(1)
