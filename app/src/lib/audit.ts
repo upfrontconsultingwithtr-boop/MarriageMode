@@ -131,6 +131,12 @@ export function gmailSearchUrl(domains: string[]): string {
   return 'https://mail.google.com/mail/u/0/#search/' + encodeURIComponent(gmailQuery(domains));
 }
 
+// Yahoo Mail deep-link search. Yahoo's search is full-text, so we pass the bare
+// sender domains (space-separated) rather than Gmail's from:(a OR b) syntax.
+export function yahooSearchUrl(domains: string[]): string {
+  return 'https://mail.yahoo.com/d/search/keyword=' + encodeURIComponent(domains.join(' '));
+}
+
 export function shareSummary(s: Scores, date = new Date(), lang: 'en' | 'es' = 'en'): string {
   if (lang === 'es') {
     const d = date.toLocaleDateString('es-ES', { month: 'long', day: 'numeric', year: 'numeric' });

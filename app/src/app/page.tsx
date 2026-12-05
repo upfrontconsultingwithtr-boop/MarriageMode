@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Halo, { HaloIcon } from '@/components/Halo';
 import HeroDemo from '@/components/HeroDemo';
+import InboxReveal from '@/components/InboxReveal';
 import Ring from '@/components/Ring';
 import Aurora from '@/components/Aurora';
 import Phone from '@/components/Phone';
@@ -68,6 +69,9 @@ export default function Home() {
         <p className="pt-6 text-center font-mono text-[11px] uppercase tracking-[0.25em] text-ink/50">Step-by-step for {PLATFORMS.length} dating apps and sites</p>
         <Marquee />
       </section>
+
+      {/* INSTANT REVEAL HOOK */}
+      <InboxReveal />
 
       {/* BEFORE / AFTER */}
       <section className="mx-auto max-w-6xl px-4 pt-28">
